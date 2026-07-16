@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Colors -->
+    <color name="primary">#7C3AED</color>
+    <color name="primary_dark">#6D28D9</color>
+    <color name="primary_light">#A78BFA</color>
+
+    <!-- Secondary Colors -->
+    <color name="secondary">#06B6D4</color>
+    <color name="secondary_dark">#0891B2</color>
+
+    <!-- Accent & Status Colors -->
+    <color name="accent">#00C896</color>
+    <color name="success">#10B981</color>
+    <color name="warning">#F59E0B</color>
+    <color name="error">#EF4444</color>
+
+    <!-- Background Colors -->
+    <color name="dark_bg">#0F172A</color>
+    <color name="dark_surface">#1E293B</color>
+    <color name="dark_surface_variant">#334155</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#CBD5E1</color>
+    <color name="background_color">#F6F5F5</color>
+
+    <!-- Neutral Colors -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Accent Variants (Neon) -->
+    <color name="theme_color">#00C896</color>
+    <color name="neon_blue">#00F2FF</color>
+    <color name="neon_purple">#7000FF</color>
+    <color name="success_green">#00E676</color>
+
+    <!-- res/values/colors.xml -->
+    <color name="bg">#060B0A</color>
+    <color name="card">#0F1A17</color>
+    <color name="stroke">#1B2A25</color>
+</resources>

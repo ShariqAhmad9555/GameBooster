@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.GET_APP_MEMORY_INFO" />
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name="com.creations.gamebooster.App"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.GameBooster"
+        tools:targetApi="31">
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false"
+            android:label="Dashboard"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".ManageGamesActivity"
+            android:exported="false"
+            android:label="Manage Games"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".OptimizeActivity"
+            android:exported="false"
+            android:label="Optimize"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="Settings"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".UltraBoostActivity"
+            android:exported="false"
+            android:label="Ultra Boost"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".GfxToolActivity"
+            android:exported="false"
+            android:label="GFX Tool"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".ResolutionSelectorActivity"
+            android:exported="false"
+            android:label="Resolution Selector"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".OptimizingActivity"
+            android:exported="false"
+            android:label="Optimizing"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".OptimizationDoneActivity"
+            android:exported="false"
+            android:label="Optimization Done"
+            android:theme="@style/AppTheme" />
+    </application>
+
+</manifest>
