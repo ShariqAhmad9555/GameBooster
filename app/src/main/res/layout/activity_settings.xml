@@ -10,7 +10,6 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- HEADER -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -20,7 +19,6 @@
             android:textStyle="bold"
             android:layout_marginBottom="20dp" />
 
-        <!-- DISPLAY -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -29,7 +27,6 @@
             android:textSize="13sp"
             android:layout_marginBottom="10dp" />
 
-        <!-- Brightness Boost -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -60,13 +57,13 @@
             </LinearLayout>
 
             <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_brightness_boost"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:thumbTint="@color/accent"
                 android:trackTint="@color/accent" />
         </LinearLayout>
 
-        <!-- PERFORMANCE -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -75,7 +72,6 @@
             android:textSize="13sp"
             android:layout_marginBottom="10dp" />
 
-        <!-- High Performance -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -100,19 +96,19 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Maximize CPU &amp; GPU usage"
+                    android:text="Enable sustained performance mode"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
             <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_high_performance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:thumbTint="@color/accent"
                 android:trackTint="@color/accent" />
         </LinearLayout>
 
-        <!-- Auto Optimization -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -137,19 +133,19 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Automatically optimize before gaming"
+                    android:text="Automatically optimize on app launch"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
             <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_auto_optimization"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:thumbTint="@color/accent"
                 android:trackTint="@color/accent" />
         </LinearLayout>
 
-        <!-- ABOUT -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -177,20 +173,6 @@
                 android:text="1.0.0"
                 android:textColor="@color/text_primary"
                 android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="App ID"
-                android:visibility="gone"
-                android:textColor="@color/text_secondary" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="com.example.gamebooster"
-                android:visibility="gone"
-                android:textColor="@color/text_primary" />
 
         </LinearLayout>
 

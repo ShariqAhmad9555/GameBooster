@@ -1,4 +1,4 @@
-package com.creations.gamebooster.models
+package com.dotcreations.gamebooster.models
 
 data class MemoryStats(
     val totalMemory: Long,

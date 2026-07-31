@@ -6,138 +6,80 @@
     android:background="@color/bg"
     android:padding="20dp">
 
-    <!-- HEADER -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Ultra Boost"
+        android:text="Quick Cleanup"
         android:textColor="@color/text_primary"
         android:textSize="24sp"
         android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Clears this app’s cache and asks Android to trim background apps. Does not modify games or unlock FPS."
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
         android:layout_marginBottom="20dp" />
 
-    <!-- MAIN TOGGLE CARD -->
+    <!-- Last cleanup result -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:background="@drawable/bg_card"
-        android:padding="16dp"
+        android:padding="20dp"
+        android:gravity="center"
         android:layout_marginBottom="16dp">
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Ultra Boost"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Enable maximum gaming performance"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/switch_ultra_boost"
+        <TextView
+            android:id="@+id/tv_memory_freed_percent"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:text="0%"
+            android:textColor="@color/accent"
+            android:textSize="36sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Available RAM gained (last run)"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/tv_memory_freed_bytes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:layout_marginTop="2dp" />
+
+        <TextView
+            android:id="@+id/btn_reset_memory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reset"
+            android:textColor="@color/accent"
+            android:textSize="13sp"
+            android:layout_marginTop="8dp"
+            android:padding="4dp" />
     </LinearLayout>
 
-    <!-- OPTION 1 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/bg_card"
-        android:padding="16dp"
-        android:layout_marginBottom="12dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="⚡"
-            android:textSize="18sp"
-            android:layout_marginEnd="12dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Higher Priority Boosting"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp" />
-    </LinearLayout>
-
-    <!-- OPTION 2 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/bg_card"
-        android:padding="16dp"
-        android:layout_marginBottom="12dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🚀"
-            android:textSize="18sp"
-            android:layout_marginEnd="12dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Advanced Optimization"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp" />
-    </LinearLayout>
-
-    <!-- OPTION 3 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/bg_card"
-        android:padding="16dp"
-        android:layout_marginBottom="24dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🎮"
-            android:textSize="18sp"
-            android:layout_marginEnd="12dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Auto Game Booster"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp" />
-    </LinearLayout>
-
-    <!-- SPACER -->
     <View
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- ACTION BUTTON -->
     <Button
         android:id="@+id/btnBoostNow"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:text="Boost Now"
+        android:text="Run Cleanup"
         android:textAllCaps="false"
         android:textColor="@color/bg"
         android:textStyle="bold"

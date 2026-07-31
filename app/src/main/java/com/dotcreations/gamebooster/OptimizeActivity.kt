@@ -1,8 +1,9 @@
-package com.creations.gamebooster
+package com.dotcreations.gamebooster
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import android.widget.ImageView
+import androidx.appcompat.app.AppCompatActivity
 
 class OptimizeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -12,5 +13,9 @@ class OptimizeActivity : AppCompatActivity() {
         findViewById<ImageView>(R.id.btn_back).setOnClickListener {
             finish()
         }
+
+        // Redirect to the real optimizing flow
+        startActivity(Intent(this, OptimizingActivity::class.java))
+        finish()
     }
 }

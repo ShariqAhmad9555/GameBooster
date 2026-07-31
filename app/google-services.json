@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "607516825337",
-    "project_id": "gamebooster-79bca",
-    "storage_bucket": "gamebooster-79bca.firebasestorage.app"
+    "project_number": "989286294101",
+    "project_id": "game-booster-36a28",
+    "storage_bucket": "game-booster-36a28.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:607516825337:android:37101bee7b6db9f3df3428",
+        "mobilesdk_app_id": "1:989286294101:android:3fe13bcf6ff0f6af66aadc",
         "android_client_info": {
-          "package_name": "com.creations.gamebooster"
+          "package_name": "com.dotcreations.gamebooster"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyC5jxHbWqL7a-6RniNibxYZJ8cF2b3j9yo"
+          "current_key": "AIzaSyBqzzhiQ-MDgwahjr3sic9xvv0DXui8ESo"
         }
       ],
       "services": {

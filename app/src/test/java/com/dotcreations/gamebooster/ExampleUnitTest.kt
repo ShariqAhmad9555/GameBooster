@@ -1,4 +1,4 @@
-package com.creations.gamebooster
+package com.dotcreations.gamebooster
 
 import org.junit.Test
 

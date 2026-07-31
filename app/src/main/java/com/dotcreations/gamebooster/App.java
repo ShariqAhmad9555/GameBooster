@@ -1,5 +1,5 @@
 
-package com.creations.gamebooster;
+package com.dotcreations.gamebooster;
 
 import android.app.Activity;
 import android.app.Application;
@@ -180,7 +180,7 @@ public class App extends Application
                     });*/
             AppOpenAd.load(
                     context,
-                    getResources().getString(R.string.admob_app_open_ad_id),
+                    Constants.ADMOB_APP_OPEN_AD_ID,
                     request,
                     new AppOpenAd.AppOpenAdLoadCallback() {
                         @Override

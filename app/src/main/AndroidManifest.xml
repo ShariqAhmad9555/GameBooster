@@ -7,8 +7,16 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Needed to list launchable apps for Manage Games on Android 11+ -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
-        android:name="com.creations.gamebooster.App"
+        android:name="com.dotcreations.gamebooster.App"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -21,6 +29,7 @@
         <activity
             android:name=".SplashActivity"
             android:exported="true"
+            android:screenOrientation="userPortrait"
             android:label="@string/app_name"
             android:theme="@style/AppTheme">
             <intent-filter>
@@ -32,48 +41,60 @@
         <activity
             android:name=".HomeActivity"
             android:exported="false"
+            android:screenOrientation="userPortrait"
             android:label="Dashboard"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".ManageGamesActivity"
             android:exported="false"
+            android:screenOrientation="userPortrait"
             android:label="Manage Games"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".OptimizeActivity"
             android:exported="false"
             android:label="Optimize"
+            android:screenOrientation="userPortrait"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="Settings"
+            android:screenOrientation="userPortrait"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".UltraBoostActivity"
             android:exported="false"
-            android:label="Ultra Boost"
+            android:label="Quick Cleanup"
+            android:screenOrientation="userPortrait"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".GfxToolActivity"
             android:exported="false"
             android:label="GFX Tool"
+            android:screenOrientation="userPortrait"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".ResolutionSelectorActivity"
             android:exported="false"
             android:label="Resolution Selector"
+            android:screenOrientation="userPortrait"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".OptimizingActivity"
             android:exported="false"
             android:label="Optimizing"
+            android:screenOrientation="userPortrait"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".OptimizationDoneActivity"
             android:exported="false"
+            android:screenOrientation="userPortrait"
             android:label="Optimization Done"
             android:theme="@style/AppTheme" />
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/admob_app_id"/>
     </application>
 
 </manifest>

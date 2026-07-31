@@ -6,8 +6,8 @@
     <string name="home_cpu">CPU Usage</string>
     <string name="home_memory">Memory</string>
     <string name="home_storage">Storage</string>
-    <string name="home_temperature">Temperature</string>
-    <string name="home_fps">FPS Monitor</string>
+    <string name="home_temperature">Battery Temp</string>
+    <string name="home_fps">Display Refresh</string>
     <string name="home_optimize_btn">Optimize Now</string>
     <string name="home_manage_games">Manage Games</string>
     <string name="settings_title">Settings</string>
@@ -18,7 +18,7 @@
     <string name="enabled">Enabled</string>
     <string name="disabled">Disabled</string>
     <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
-    <string name="admob_app_open_ad_id" translatable="false">ca-app-pub-3940256099942544/9257395921</string>
-    <string name="admob_ad_banner_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
-    <string name="admob_ad_interstitial_id" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+<!--    <string name="admob_app_open_ad_id" translatable="false">ca-app-pub-3940256099942544/9257395921</string>-->
+<!--    <string name="admob_ad_banner_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>-->
+<!--    <string name="admob_ad_interstitial_id" translatable="false">ca-app-pub-3940256099942544/1033173712</string>-->
 </resources>
