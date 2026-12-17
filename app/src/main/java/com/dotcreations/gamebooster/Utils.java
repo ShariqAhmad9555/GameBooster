@@ -21,10 +21,14 @@ import com.google.android.play.core.review.ReviewManagerFactory;
 
 import java.io.File;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class Utils {
     public static InterstitialAd mInterstitialAd;
+    public static boolean isLoadingInterstitial = false;
+    private static final List<Runnable> interstitialWaiters = new ArrayList<>();
     static AdRequest adRequest;
 
     public static void showReviewDialog(@NonNull Activity activity) {
@@ -79,30 +83,60 @@ public class Utils {
         }
     }
     public static void Load_AdmobInters(Activity activity, String adUnitId, final Runnable callback) {
-        AdRequest adRequest = new AdRequest.Builder().build();
+        Load_AdmobInters((Context) activity, adUnitId, callback);
+    }
 
-        InterstitialAd.load(activity, adUnitId, adRequest, new InterstitialAdLoadCallback() {
+    public static void Load_AdmobInters(Context context, String adUnitId, final Runnable callback) {
+        if (context == null || adUnitId == null || adUnitId.isEmpty()) {
+            if (callback != null) callback.run();
+            return;
+        }
+        if (callback != null) {
+            interstitialWaiters.add(callback);
+        }
+        // Already ready — do not waste a request.
+        if (mInterstitialAd != null) {
+            Log.d("Admob", "Interstitial already preloaded");
+            notifyInterstitialWaiters();
+            return;
+        }
+        if (isLoadingInterstitial) {
+            Log.d("Admob", "Interstitial already loading");
+            return;
+        }
+
+        isLoadingInterstitial = true;
+        AdRequest request = new AdRequest.Builder().build();
+
+        InterstitialAd.load(context, adUnitId, request, new InterstitialAdLoadCallback() {
             @Override
-            public void onAdLoaded(InterstitialAd interstitialAd) {
+            public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
                 Utils.mInterstitialAd = interstitialAd;
+                Utils.isLoadingInterstitial = false;
                 Log.d("Admob", "Ad Loaded Successfully");
-
-                if (callback != null) {
-                    callback.run();
-                }
+                notifyInterstitialWaiters();
             }
 
             @Override
-            public void onAdFailedToLoad(LoadAdError loadAdError) {
+            public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
                 Utils.mInterstitialAd = null;
+                Utils.isLoadingInterstitial = false;
                 Log.d("AdmobError", "Ad failed to load: " + loadAdError.getMessage());
-
-                if (callback != null) {
-                    callback.run();
-                }
+                notifyInterstitialWaiters();
             }
         });
-    }    public static String formatSize(long size) {
+    }
+
+    private static void notifyInterstitialWaiters() {
+        if (interstitialWaiters.isEmpty()) return;
+        List<Runnable> pending = new ArrayList<>(interstitialWaiters);
+        interstitialWaiters.clear();
+        for (Runnable waiter : pending) {
+            waiter.run();
+        }
+    }
+
+    public static String formatSize(long size) {
         if (size <= 0)
             return "";
         final String[] units = new String[]{"B", "KB", "MB", "GB", "TB"};

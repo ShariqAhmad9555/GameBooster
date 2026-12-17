@@ -3,148 +3,226 @@ package com.dotcreations.gamebooster
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.ProgressBar
-import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.dotcreations.gamebooster.databinding.ActivityHomeBinding
+import com.dotcreations.gamebooster.databinding.ItemToolCardBinding
+import com.dotcreations.gamebooster.feature.analysis.AiAnalysisActivity
+import com.dotcreations.gamebooster.feature.boost.UltraBoostActivity
+import com.dotcreations.gamebooster.feature.dashboard.DashboardGameAdapter
+import com.dotcreations.gamebooster.feature.dashboard.DashboardUiState
+import com.dotcreations.gamebooster.feature.dashboard.DashboardViewModel
+import com.dotcreations.gamebooster.feature.gamelauncher.GameLauncherActivity
+import com.dotcreations.gamebooster.feature.gfx.GfxToolActivity
+import com.dotcreations.gamebooster.model.LauncherGame
+import com.dotcreations.gamebooster.utils.InstalledAppsHelper
 import com.google.android.gms.ads.AdRequest
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class HomeActivity : AppCompatActivity() {
 
-    private var statsJob: Job? = null
+    private lateinit var binding: ActivityHomeBinding
+    private val viewModel: DashboardViewModel by viewModels()
+    private lateinit var gamesAdapter: DashboardGameAdapter
+    private lateinit var inAppUpdateHelper: InAppUpdateHelper
+
+    private val updateLauncher =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+            inAppUpdateHelper.handleUpdateResult(result.resultCode)
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_home)
+        binding = ActivityHomeBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         DisplayModeHelper.applyAll(this)
+        styleTitle()
+        setupTools()
+        setupGamesList()
+        setupClicks()
+        loadBannerAd()
+        // Longest dwell screen (~56s) — ensure interstitial + app-open stay warm.
+        AdsManager.preloadAll(this)
 
-        val adRequest = AdRequest.Builder().build()
-        val admobAdaptiveAdContainer: FrameLayout = findViewById(R.id.admob_adaptive_banner)
-        AndroidAdsHandler.loadAdMobAdaptiveBannerAd(
-            this,
-            admobAdaptiveAdContainer,
-            60,
-            Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID,
-            adRequest
-        )
+        inAppUpdateHelper = InAppUpdateHelper(this, updateLauncher)
+        inAppUpdateHelper.checkForUpdate()
 
-        findViewById<Button>(R.id.btn_ultra_boost).setOnClickListener {
-            startActivity(Intent(this, UltraBoostActivity::class.java))
-        }
-
-        findViewById<Button>(R.id.btn_gfx_tool).setOnClickListener {
-            startActivity(Intent(this, GfxToolActivity::class.java))
-        }
-
-        findViewById<Button>(R.id.btn_manage_games).setOnClickListener {
-            startActivity(Intent(this, ManageGamesActivity::class.java))
-        }
-
-        findViewById<ImageView>(R.id.btn_settings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        }
+        viewModel.uiState.observe(this, ::renderState)
     }
 
     override fun onResume() {
         super.onResume()
         DisplayModeHelper.applyAll(this)
-        startLiveStats()
-
-        // Auto optimization when enabled (e.g. after returning to dashboard)
-        if (AppPreferences.isAutoOptimizationEnabled(this) ||
-            AppPreferences.isAutoGameBoosterEnabled(this)
-        ) {
-            // Soft hint only — full boost is user-triggered via Ultra Boost
+        viewModel.startMonitoring()
+        viewModel.refreshGames()
+        // Re-warm ads if a previous screen consumed the preloaded interstitial.
+        AdsManager.preloadAll(this)
+        if (::inAppUpdateHelper.isInitialized) {
+            inAppUpdateHelper.onResume()
         }
     }
 
     override fun onPause() {
         super.onPause()
-        statsJob?.cancel()
-        statsJob = null
+        viewModel.stopMonitoring()
     }
 
-    private fun startLiveStats() {
-        statsJob?.cancel()
-        statsJob = lifecycleScope.launch {
-            // Prime CPU baseline so the first visible reading isn't always 0
-            withContext(Dispatchers.Default) {
-                DeviceStatsMonitor.getCpuUsagePercent()
-            }
-            while (isActive) {
-                delay(1500)
-                val stats = withContext(Dispatchers.Default) {
-                    DeviceStatsMonitor.getStats(this@HomeActivity)
-                }
-                val ping = withContext(Dispatchers.IO) { measurePing() }
-                updateDashboard(stats, ping)
-            }
+    override fun onDestroy() {
+        if (::inAppUpdateHelper.isInitialized) {
+            inAppUpdateHelper.unregister()
+        }
+        super.onDestroy()
+    }
+
+    private fun styleTitle() {
+        binding.tvTitle.text = getString(R.string.home_title)
+    }
+
+    private fun setupTools() {
+        bindTool(
+            binding.cardAiAnalysis,
+            R.drawable.ic_brain,
+            R.drawable.bg_icon_circle_purple,
+            R.string.ai_analysis,
+            R.string.ai_analysis_sub
+        ) { startActivity(Intent(this, AiAnalysisActivity::class.java)) }
+
+        bindTool(
+            binding.cardGfxTools,
+            R.drawable.ic_gamepad,
+            R.drawable.bg_icon_circle_blue,
+            R.string.gfx_tools,
+            R.string.gfx_tools_sub
+        ) { startActivity(Intent(this, GfxToolActivity::class.java)) }
+
+        bindTool(
+            binding.cardUltraBoost,
+            R.drawable.ic_booster,
+            R.drawable.bg_icon_circle_green,
+            R.string.ultra_boost,
+            R.string.ultra_boost_sub
+        ) { startActivity(Intent(this, UltraBoostActivity::class.java)) }
+
+        bindTool(
+            binding.cardGameLauncher,
+            R.drawable.ic_gamepad_orange,
+            R.drawable.bg_icon_circle_orange,
+            R.string.game_launcher,
+            R.string.game_launcher_sub
+        ) { startActivity(Intent(this, GameLauncherActivity::class.java)) }
+    }
+
+    private fun bindTool(
+        card: ItemToolCardBinding,
+        icon: Int,
+        bg: Int,
+        title: Int,
+        subtitle: Int,
+        onClick: () -> Unit
+    ) {
+        card.imgToolIcon.setImageResource(icon)
+        card.iconBg.setBackgroundResource(bg)
+        card.tvToolTitle.setText(title)
+        card.tvToolSubtitle.setText(subtitle)
+        card.rootToolCard.setOnClickListener {
+            it.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).withEndAction {
+                it.animate().scaleX(1f).scaleY(1f).setDuration(80).start()
+                onClick()
+            }.start()
         }
     }
 
-    private fun updateDashboard(stats: DeviceStats, ping: Long) {
-        val cpuProgress = findViewById<ProgressBar>(R.id.progress_cpu)
-        val cpuText = findViewById<TextView>(R.id.text_cpu_percentage)
-        setProgressAnimated(cpuProgress, stats.cpuPercent)
-        cpuText.text = "${stats.cpuPercent}%"
-
-        val memoryProgress = findViewById<ProgressBar>(R.id.progress_memory)
-        val memoryText = findViewById<TextView>(R.id.text_memory_percentage)
-        setProgressAnimated(memoryProgress, stats.ramPercent)
-        memoryText.text = "${stats.ramPercent}%"
-
-        // Temperature: progress maps 0–60°C scale; label shows real °C
-        val tempProgress = findViewById<ProgressBar>(R.id.progress_temp)
-        val tempText = findViewById<TextView>(R.id.text_temp_percentage)
-        val tempProgressValue = ((stats.temperatureC / 60f) * 100f).toInt().coerceIn(0, 100)
-        setProgressAnimated(tempProgress, tempProgressValue)
-        tempText.text = "${stats.temperatureC}°C"
-
-        val storageProgress = findViewById<ProgressBar>(R.id.progress_storage)
-        val storageText = findViewById<TextView>(R.id.text_storage_percentage)
-        setProgressAnimated(storageProgress, stats.storagePercent)
-        storageText.text = "${stats.storagePercent}%"
-
-        // Display refresh rate (real hardware Hz — matches "FPS" gauge intent)
-        findViewById<TextView>(R.id.tv_fps).text = "${stats.refreshRateHz} Hz"
-
-        val statusView = findViewById<TextView>(R.id.tv_status)
-        statusView.text = stats.statusLabel
-        statusView.setTextColor(
-            if (stats.statusGood) 0xFF00C896.toInt() else 0xFFFF6B6B.toInt()
+    private fun setupGamesList() {
+        gamesAdapter = DashboardGameAdapter(
+            onGameClick = { game ->
+                if (!InstalledAppsHelper.launchApp(this, game.packageName)) {
+                    Toast.makeText(this, "Game unavailable", Toast.LENGTH_SHORT).show()
+                }
+            },
+            onAddClick = {
+                startActivity(
+                    Intent(this, GameLauncherActivity::class.java)
+                        .putExtra(GameLauncherActivity.EXTRA_OPEN_ADD, true)
+                )
+            }
         )
-
-        findViewById<TextView>(R.id.tv_ping).text =
-            if (ping >= 0) "$ping ms" else "-- ms"
+        binding.rvGames.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.rvGames.adapter = gamesAdapter
     }
 
-    private fun setProgressAnimated(progressBar: ProgressBar, target: Int) {
-        val from = progressBar.progress
-        if (from == target) return
-        ObjectAnimator.ofInt(progressBar, "progress", from, target).apply {
+    private fun setupClicks() {
+        binding.btnMenu.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        binding.btnNotifications.setOnClickListener {
+            Toast.makeText(this, "No new notifications", Toast.LENGTH_SHORT).show()
+        }
+        binding.btnAiAnalysisHero.setOnClickListener {
+            startActivity(Intent(this, AiAnalysisActivity::class.java))
+        }
+        binding.btnViewAllGames.setOnClickListener {
+            startActivity(Intent(this, GameLauncherActivity::class.java))
+        }
+    }
+
+    private fun loadBannerAd() {
+        if (!Constants.ADS_SHOW_ADS || !Constants.ADS_ADMOB_ONLY) return
+        if (Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID.isEmpty()) return
+
+        val adRequest = AdRequest.Builder().build()
+        AndroidAdsHandler.loadAdMobAdaptiveBannerAd(
+            this,
+            binding.admobAdaptiveBanner,
+            60,
+            Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID,
+            adRequest
+        )
+    }
+
+    private fun renderState(state: DashboardUiState) {
+        val stats = state.stats ?: return
+
+        ObjectAnimator.ofInt(
+            binding.progressPerformance,
+            "progress",
+            binding.progressPerformance.progress,
+            stats.performancePercent
+        ).apply {
             duration = 500
             start()
         }
-    }
+        binding.tvPerformancePercent.text = "${stats.performancePercent}%"
+        binding.tvPerformanceStatus.text = stats.statusLabel
+        binding.tvPerformanceStatus.setTextColor(
+            if (stats.statusGood) ContextCompat.getColor(this, R.color.primary)
+            else ContextCompat.getColor(this, R.color.warning)
+        )
+        binding.tvPerformanceMessage.text = getString(R.string.device_status_ai_message)
 
-    private fun measurePing(): Long {
-        return try {
-            val start = System.currentTimeMillis()
-            val reachable = java.net.InetAddress.getByName("8.8.8.8").isReachable(2000)
-            val end = System.currentTimeMillis()
-            if (reachable) end - start else -1L
-        } catch (_: Exception) {
-            -1L
-        }
+        binding.tvPingValue.text =
+            if (state.ping.latencyMs >= 0) "${state.ping.latencyMs} ms" else "-- ms"
+        binding.tvPingStatus.text = state.ping.label
+        binding.tvPingStatus.setTextColor(state.ping.color)
+
+        binding.tvRamValue.text = "${stats.ramPercent}%"
+        binding.tvRamDetail.text =
+            "${DeviceStatsMonitor.formatGb(stats.ramUsedBytes)} / ${DeviceStatsMonitor.formatGb(stats.ramTotalBytes)}"
+
+        binding.tvBatteryValue.text = "${stats.batteryPercent}%"
+        binding.tvBatteryStatus.text = stats.batteryStatus
+        binding.tvBatteryStatus.setTextColor(stats.batteryStatusColor)
+
+        binding.tvTempValue.text = "${stats.temperatureC}°C"
+        binding.tvTempStatus.text = stats.tempStatus
+        binding.tvTempStatus.setTextColor(stats.tempStatusColor)
+
+        val displayGames = state.games.take(8).toMutableList()
+        displayGames.add(LauncherGame("__add__", "Add Game", isPlaceholder = true))
+        gamesAdapter.submitList(displayGames)
     }
 }

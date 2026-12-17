@@ -2,14 +2,11 @@ package com.dotcreations.gamebooster
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.google.android.gms.ads.AdError
-import com.google.android.gms.ads.FullScreenContentCallback
 
 class ResolutionSelectorActivity : AppCompatActivity() {
 
@@ -47,11 +44,7 @@ class ResolutionSelectorActivity : AppCompatActivity() {
         )
         selectResolution(resMap[selectedResValue] ?: res1440, selectedResValue)
 
-        Utils.Load_AdmobInters(
-            this@ResolutionSelectorActivity,
-            Constants.ADMOB_MAIN_INTERSTITIAL_AD_ID,
-            null as Runnable?
-        )
+        AdsManager.preloadInterstitial(this)
 
         findViewById<ImageView>(R.id.btn_back).setOnClickListener { finish() }
 
@@ -69,28 +62,7 @@ class ResolutionSelectorActivity : AppCompatActivity() {
     }
 
     private fun proceedToOptimize() {
-        if (Utils.mInterstitialAd != null) {
-            Utils.mInterstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                override fun onAdDismissedFullScreenContent() {
-                    Log.d("TAG", "The ad was dismissed.")
-                    Utils.mInterstitialAd = null
-                    startOptimizing()
-                }
-
-                override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                    Log.d("TAG", "The ad failed to show.")
-                    startOptimizing()
-                }
-
-                override fun onAdShowedFullScreenContent() {
-                    Log.d("TAG", "The ad was shown.")
-                    Utils.mInterstitialAd = null
-                }
-            }
-            Utils.mInterstitialAd?.show(this)
-        } else {
-            startOptimizing()
-        }
+        AdsManager.showInterstitial(this) { startOptimizing() }
     }
 
     private fun startOptimizing() {

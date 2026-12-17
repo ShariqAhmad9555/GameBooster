@@ -17,24 +17,27 @@ class OptimizationDoneActivity : AppCompatActivity() {
 
         val adRequest = AdRequest.Builder().build()
         val admobAdaptiveAdContainer: FrameLayout = findViewById(R.id.admob_adaptive_banner)
-        AndroidAdsHandler.loadAdMobAdaptiveBannerAd(
-            this,
-            admobAdaptiveAdContainer,
-            60,
-            Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID,
-            adRequest
-        )
+        if (Constants.ADS_SHOW_ADS && Constants.ADS_ADMOB_ONLY
+            && Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID.isNotEmpty()
+        ) {
+            AndroidAdsHandler.loadAdMobAdaptiveBannerAd(
+                this,
+                admobAdaptiveAdContainer,
+                60,
+                Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID,
+                adRequest
+            )
+        }
 
         val memoryFreed = intent.getLongExtra("memoryFreed", 0L)
-        val appsKilled = intent.getIntExtra("appsKilled", 0)
         val cacheCleared = intent.getLongExtra("cacheCleared", 0L)
         val duration = intent.getLongExtra("duration", 0L)
+        val memoryInUse = GameOptimizer.getMemoryStats(this).usedMemory
 
         findViewById<TextView>(R.id.tv_freed).text = GameOptimizer.formatBytes(memoryFreed)
         findViewById<TextView>(R.id.tv_cache).text =
             if (cacheCleared > 0) GameOptimizer.formatBytes(cacheCleared) else "Done"
-        findViewById<TextView>(R.id.tv_apps_stopped).text =
-            if (appsKilled == 1) "1 app" else "$appsKilled apps"
+        findViewById<TextView>(R.id.tv_apps_stopped).text = GameOptimizer.formatBytes(memoryInUse)
         findViewById<TextView>(R.id.tv_time).text = "${(duration / 1000.0).coerceAtLeast(0.1).let {
             if (it < 10) String.format("%.1fs", it) else "${it.toInt()}s"
         }}"

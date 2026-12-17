@@ -1,9 +1,6 @@
 package com.dotcreations.gamebooster
 
-import android.app.ActivityManager
 import android.content.Context
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import android.os.Process
 import com.dotcreations.gamebooster.models.MemoryStats
 import com.dotcreations.gamebooster.models.OptimizationResult
@@ -39,10 +36,10 @@ object GameOptimizer {
         Thread.sleep(250)
         trimMemory(context)
 
-        // Step 3: Stop background apps (requires KILL_BACKGROUND_PROCESSES)
-        onProgress("Stopping background apps...", 55)
+        // Step 3: Read current device memory usage
+        onProgress("Checking memory usage...", 55)
         Thread.sleep(300)
-        val appsKilled = stopBackgroundApps(context)
+        getMemoryStats(context)
 
         // Step 4: Prefer responsive priority for this cleanup run
         onProgress("Applying process priority...", 75)
@@ -52,7 +49,6 @@ object GameOptimizer {
         // Step 5: Final memory check (device RAM via ActivityManager)
         onProgress("Finalizing...", 95)
         Thread.sleep(200)
-        // Give system a moment to reclaim after killBackgroundProcesses
         System.gc()
         Thread.sleep(400)
 
@@ -70,7 +66,7 @@ object GameOptimizer {
 
         return OptimizationResult(
             memoryFreed = memoryFreed,
-            appsKilled = appsKilled,
+            appsKilled = 0,
             cacheCleared = cacheCleared,
             duration = System.currentTimeMillis() - startTime
         )
@@ -129,82 +125,6 @@ object GameOptimizer {
             try {
                 Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT)
             } catch (_: Exception) { }
-        }
-    }
-
-    /**
-     * Uses ActivityManager.killBackgroundProcesses — works for third-party apps
-     * when KILL_BACKGROUND_PROCESSES is granted. Does not kill system apps or
-     * the foreground app. Counts only packages that were running before the call.
-     */
-    private fun stopBackgroundApps(context: Context, limit: Int = Int.MAX_VALUE): Int {
-        return try {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            val pm = context.packageManager
-            val self = context.packageName
-
-            val running = am.runningAppProcesses ?: emptyList()
-            val candidates = linkedSetOf<String>()
-
-            for (proc in running) {
-                if (proc.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE) {
-                    proc.pkgList?.forEach { pkg ->
-                        if (pkg != self && !isSystemApp(pm, pkg)) {
-                            candidates.add(pkg)
-                        }
-                    }
-                }
-            }
-
-            // Also target common heavy background apps if present
-            val common = listOf(
-                "com.android.chrome",
-                "com.facebook.katana",
-                "com.instagram.android",
-                "com.whatsapp",
-                "com.spotify.music",
-                "com.netflix.mediaclient",
-                "com.twitter.android",
-                "com.google.android.youtube",
-                "com.snapchat.android",
-                "com.tiktok.android",
-                "com.zhiliaoapp.musically"
-            )
-            common.forEach { pkg ->
-                if (pkg != self && isInstalled(pm, pkg) && !isSystemApp(pm, pkg)) {
-                    candidates.add(pkg)
-                }
-            }
-
-            var killed = 0
-            for (pkg in candidates) {
-                if (killed >= limit) break
-                try {
-                    am.killBackgroundProcesses(pkg)
-                    killed++
-                } catch (_: Exception) { }
-            }
-            killed
-        } catch (_: Exception) {
-            0
-        }
-    }
-
-    private fun isInstalled(pm: PackageManager, packageName: String): Boolean {
-        return try {
-            pm.getApplicationInfo(packageName, 0)
-            true
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    private fun isSystemApp(pm: PackageManager, packageName: String): Boolean {
-        return try {
-            val appInfo = pm.getApplicationInfo(packageName, 0)
-            (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-        } catch (_: Exception) {
-            true // treat unknown as system to avoid killing
         }
     }
 

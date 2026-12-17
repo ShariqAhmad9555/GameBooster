@@ -3,11 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.GET_APP_MEMORY_INFO" />
-    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
-    <!-- Needed to list launchable apps for Manage Games on Android 11+ -->
+    <!-- Needed to list launchable apps for Game Launcher on Android 11+ -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -34,7 +37,6 @@
             android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
@@ -43,6 +45,40 @@
             android:exported="false"
             android:screenOrientation="userPortrait"
             android:label="Dashboard"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".feature.analysis.AiAnalysisActivity"
+            android:exported="false"
+            android:screenOrientation="userPortrait"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".feature.analysis.AiResultsActivity"
+            android:exported="false"
+            android:screenOrientation="userPortrait"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".feature.gfx.GfxToolActivity"
+            android:exported="false"
+            android:screenOrientation="userPortrait"
+            android:label="@string/gfx_tools"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".feature.boost.UltraBoostActivity"
+            android:exported="false"
+            android:screenOrientation="userPortrait"
+            android:label="@string/ultra_boost"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".feature.gamelauncher.GameLauncherActivity"
+            android:exported="false"
+            android:screenOrientation="userPortrait"
+            android:label="@string/game_launcher"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".feature.addgame.AddGameActivity"
+            android:exported="false"
+            android:screenOrientation="userPortrait"
+            android:label="@string/add_game"
             android:theme="@style/AppTheme" />
         <activity
             android:name=".ManageGamesActivity"
@@ -63,15 +99,15 @@
             android:screenOrientation="userPortrait"
             android:theme="@style/AppTheme" />
         <activity
-            android:name=".UltraBoostActivity"
-            android:exported="false"
-            android:label="Quick Cleanup"
-            android:screenOrientation="userPortrait"
-            android:theme="@style/AppTheme" />
-        <activity
             android:name=".GfxToolActivity"
             android:exported="false"
             android:label="GFX Tool"
+            android:screenOrientation="userPortrait"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".UltraBoostActivity"
+            android:exported="false"
+            android:label="Quick Cleanup"
             android:screenOrientation="userPortrait"
             android:theme="@style/AppTheme" />
         <activity
@@ -94,7 +130,7 @@
             android:theme="@style/AppTheme" />
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="@string/admob_app_id"/>
+            android:value="@string/admob_app_id" />
     </application>
 
 </manifest>

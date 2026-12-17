@@ -1,7 +1,8 @@
 <resources>
-    <string name="app_name">Game Booster</string>
-    <string name="splash_title">Performance Pro</string>
-    <string name="splash_subtitle">Gaming Optimizer</string>
+    <string name="app_name">Game Turbo</string>
+    <string name="splash_brand">Game Turbo</string>
+    <string name="splash_title">Game Turbo</string>
+    <string name="splash_subtitle">Boost Your Gaming Experience</string>
     <string name="home_title">Dashboard</string>
     <string name="home_cpu">CPU Usage</string>
     <string name="home_memory">Memory</string>
@@ -17,8 +18,64 @@
     <string name="cancel">Cancel</string>
     <string name="enabled">Enabled</string>
     <string name="disabled">Disabled</string>
+    <string name="done">Done</string>
+    <string name="open">Open</string>
+    <string name="view_all">View All &gt;</string>
+    <string name="view_details">VIEW DETAILS</string>
+    <string name="add_game">Add Game</string>
+    <string name="tools">TOOLS</string>
+    <string name="your_games">YOUR GAMES</string>
+    <string name="device_performance">DEVICE STATUS</string>
+    <string name="device_performing_well">Device stats look normal.</string>
+    <string name="device_needs_attention">Memory or temperature is elevated.</string>
+    <string name="device_status_ai_message">Scan device usage and get ai insights</string>
+    <string name="ultra_boost">CACHE CLEANER</string>
+    <string name="boost_performance_now">Start cleanup</string>
+    <string name="ai_analysis">AI ANALYSIS</string>
+    <string name="ai_analysis_button">AI Analysis</string>
+    <string name="ai_analysis_sub">Scan device usage insights</string>
+    <string name="gfx_tools">GFX TOOLS</string>
+    <string name="gfx_tools_sub">Adjust preferred graphics presets</string>
+    <string name="ultra_boost_sub">Clear cache and free storage space.</string>
+    <string name="game_launcher">GAME LAUNCHER</string>
+    <string name="game_launcher_sub">Add and launch your games</string>
+    <string name="ai_recommendation">AI RECOMMENDATION</string>
+    <string name="ai_recommendation_msg">Your device is performing well. Enable Ultra Boost during gameplay for best experience.</string>
+    <string name="ping">PING</string>
+    <string name="ram">RAM</string>
+    <string name="battery">BATTERY</string>
+    <string name="battery_temp">BATTERY TEMP</string>
+    <string name="apply_settings">APPLY SETTINGS</string>
+    <string name="settings_applied">Settings Applied</string>
+    <string name="gfx_disclaimer">Settings will not affect game files.\nThey will only be applied while gaming.</string>
+    <string name="gfx_desc">Choose preferred graphics presets for reference while gaming.</string>
+    <string name="launch_game">LAUNCH GAME</string>
+    <string name="stop_boost">CANCEL</string>
+    <string name="update_downloaded">An update has just been downloaded.</string>
+    <string name="restart">Restart</string>
+    <string name="boost_complete">Cleanup complete</string>
+    <string name="performance_improved">Cache and memory cleanup finished</string>
+    <string name="memory_before_label">Memory before</string>
+    <string name="memory_cleared_label">Memory cleared</string>
+    <string name="manual_add">MANUAL ADD</string>
+    <string name="cant_find_game">Can\'t find your game?</string>
+    <string name="ai_scanning">AI Scanning in Progress</string>
+    <string name="deep_scanning">Deep Scanning For Large Cache Apps</string>
+    <string name="large_cache_apps">Large Cache Apps</string>
+    <string name="battery_usage">Battery Usage</string>
+    <string name="data_usage">Data Usage</string>
+    <string name="recommendations">Recommendations</string>
     <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
-<!--    <string name="admob_app_open_ad_id" translatable="false">ca-app-pub-3940256099942544/9257395921</string>-->
-<!--    <string name="admob_ad_banner_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>-->
-<!--    <string name="admob_ad_interstitial_id" translatable="false">ca-app-pub-3940256099942544/1033173712</string>-->
+    <string name="gfx_tools_title">GFX TOOLS</string>
+    <string name="gfx_graphics_quality">Graphics Quality</string>
+    <string name="gfx_fps">FPS</string>
+    <string name="gfx_resolution">Resolution</string>
+    <string name="gfx_shadow">Shadow</string>
+    <string name="gfx_texture">Texture</string>
+    <string name="gfx_anti_aliasing">Anti Aliasing</string>
+    <string name="boosting_performance">Running cleanup…</string>
+    <string name="optimizing_system">Clearing cache and unused memory</string>
+    <string name="boost_step_checking_memory">Checking memory usage</string>
+    <string name="boost_step_clearing_memory">Clearing memory</string>
+    <string name="boost_step_saving_battery">Clearing app cache</string>
 </resources>

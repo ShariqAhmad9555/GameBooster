@@ -24,7 +24,9 @@ import com.google.android.gms.ads.appopen.AppOpenAd;
 import com.google.android.gms.ads.initialization.InitializationStatus;
 import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 
 public class App extends Application
@@ -32,6 +34,7 @@ public class App extends Application
 
     private AppOpenAdManager appOpenAdManager;
     private Activity currentActivity;
+    private boolean skipNextForegroundAd;
 
     @Override
     public void onCreate() {
@@ -55,7 +58,13 @@ public class App extends Application
      */
     @OnLifecycleEvent(Event.ON_START)
     protected void onMoveToForeground() {
-        // Show the ad (if available) when the app moves to foreground.
+        if (currentActivity == null) return;
+        // Splash shows its own app-open/interstitial. Skip the automatic one
+        // that fires when that fullscreen ad closes.
+        if (skipNextForegroundAd) {
+            skipNextForegroundAd = false;
+            return;
+        }
         appOpenAdManager.showAdIfAvailable(currentActivity);
     }
 
@@ -111,6 +120,29 @@ public class App extends Application
         appOpenAdManager.showAdIfAvailable(activity, onShowAdCompleteListener);
     }
 
+    /** Preload app-open ad after Remote Config / ad flags are ready. */
+    public void fetchAppOpenAd(@NonNull Context context) {
+        loadAppOpenAd(context, null, null);
+    }
+
+    public void loadAppOpenAd(Context context, Runnable onLoaded, Runnable onFailed) {
+        if (appOpenAdManager != null) {
+            appOpenAdManager.loadAd(context, onLoaded, onFailed);
+        } else if (onFailed != null) {
+            onFailed.run();
+        }
+    }
+
+    public boolean isAppOpenAdReady() {
+        return appOpenAdManager != null && appOpenAdManager.isAdAvailable();
+    }
+
+    /** Show app-open on splash, then continue. Skips the follow-up foreground ad. */
+    public void showSplashAppOpen(@NonNull Activity activity, @NonNull OnShowAdCompleteListener listener) {
+        skipNextForegroundAd = true;
+        appOpenAdManager.showAdIfAvailable(activity, listener, true);
+    }
+
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
@@ -133,6 +165,8 @@ public class App extends Application
         private AppOpenAd appOpenAd = null;
         private boolean isLoadingAd = false;
         private boolean isShowingAd = false;
+        private final List<Runnable> loadSuccess = new ArrayList<>();
+        private final List<Runnable> loadFailure = new ArrayList<>();
 
         /**
          * Keep track of the time an app open ad is loaded to ensure you don't show an expired ad.
@@ -151,8 +185,24 @@ public class App extends Application
          * @param context the context of the activity that loads the ad
          */
         public void loadAd(Context context) {
-            // Do not load ad if there is an unused ad or one is already loading.
-            if (isLoadingAd || isAdAvailable()) {
+            loadAd(context, null, null);
+        }
+
+        public void loadAd(Context context, Runnable onLoaded, Runnable onFailed) {
+            if (onLoaded != null) loadSuccess.add(onLoaded);
+            if (onFailed != null) loadFailure.add(onFailed);
+
+            if (isAdAvailable()) {
+                dispatchLoadResult(true);
+                return;
+            }
+            if (isLoadingAd) {
+                return;
+            }
+            if (!Constants.ADS_SHOW_ADS || !Constants.ADS_ADMOB_ONLY
+                    || Constants.ADMOB_APP_OPEN_AD_ID == null
+                    || Constants.ADMOB_APP_OPEN_AD_ID.isEmpty()) {
+                dispatchLoadResult(false);
                 return;
             }
 
@@ -189,16 +239,30 @@ public class App extends Application
                             appOpenAd = ad;
                             isLoadingAd = false;
                             loadTime = (new Date()).getTime();
+                            dispatchLoadResult(true);
                         }
 
                         @Override
                         public void onAdFailedToLoad(LoadAdError loadAdError) {
                             Log.d(LOG_TAG, loadAdError.getMessage());
                             isLoadingAd = false;
+                            dispatchLoadResult(false);
                         }
                     }
             );
 
+        }
+
+        private void dispatchLoadResult(boolean loaded) {
+            List<Runnable> success = new ArrayList<>(loadSuccess);
+            List<Runnable> failure = new ArrayList<>(loadFailure);
+            loadSuccess.clear();
+            loadFailure.clear();
+            if (loaded) {
+                for (Runnable runnable : success) runnable.run();
+            } else {
+                for (Runnable runnable : failure) runnable.run();
+            }
         }
 
         /**
@@ -234,7 +298,8 @@ public class App extends Application
                         public void onShowAdComplete() {
                             // Empty because the user will go back to the activity that shows the ad.
                         }
-                    });
+                    },
+                    false);
         }
 
         /**
@@ -246,9 +311,28 @@ public class App extends Application
         private void showAdIfAvailable(
                 @NonNull final Activity activity,
                 @NonNull OnShowAdCompleteListener onShowAdCompleteListener) {
+            showAdIfAvailable(activity, onShowAdCompleteListener, false);
+        }
+
+        private void showAdIfAvailable(
+                @NonNull final Activity activity,
+                @NonNull OnShowAdCompleteListener onShowAdCompleteListener,
+                boolean allowSplash) {
             // If the app open ad is already showing, do not show the ad again.
             if (isShowingAd) {
                 Log.d(LOG_TAG, "The app open ad is already showing.");
+                onShowAdCompleteListener.onShowAdComplete();
+                return;
+            }
+
+            if (!Constants.ADS_SHOW_ADS || !Constants.ADS_ADMOB_ONLY) {
+                onShowAdCompleteListener.onShowAdComplete();
+                return;
+            }
+
+            // Automatic foreground ads skip splash. Splash requests one explicitly.
+            if (!allowSplash && activity instanceof SplashActivity) {
+                onShowAdCompleteListener.onShowAdComplete();
                 return;
             }
 

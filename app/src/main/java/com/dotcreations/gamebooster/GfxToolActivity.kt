@@ -40,13 +40,17 @@ class GfxToolActivity : AppCompatActivity() {
 
         val adRequest = AdRequest.Builder().build()
         val admobAdaptiveAdContainer: FrameLayout = findViewById(R.id.admob_adaptive_banner)
-        AndroidAdsHandler.loadAdMobAdaptiveBannerAd(
-            this,
-            admobAdaptiveAdContainer,
-            60,
-            Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID,
-            adRequest
-        )
+        if (Constants.ADS_SHOW_ADS && Constants.ADS_ADMOB_ONLY
+            && Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID.isNotEmpty()
+        ) {
+            AndroidAdsHandler.loadAdMobAdaptiveBannerAd(
+                this,
+                admobAdaptiveAdContainer,
+                60,
+                Constants.ADMOB_MAIN_ADAPTIVE_BANNER_ID,
+                adRequest
+            )
+        }
 
         graphicsSmooth = findViewById(R.id.graphics_smooth)
         graphicsHD = findViewById(R.id.graphics_hd)
